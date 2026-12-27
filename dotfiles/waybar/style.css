@@ -9,12 +9,12 @@ window#waybar {
   color: #cdd6f4;
 }
 #custom-launcher, #workspaces, #taskbar, #clock, #custom-theme,
-#custom-browser, #custom-files, #custom-terminal, #custom-monitor,
-#cpu, #memory, #custom-notif {
+#custom-clip, #custom-keys, #cpu, #memory, #custom-power,
+#custom-float, #custom-max, #custom-close {
   background: #181825;
   border: 1.5px solid #313244;
   border-radius: 12px;
-  padding: 0 13px;
+  padding: 0 12px;
 }
 #custom-launcher {
   background: linear-gradient(135deg, #cba6f7, #89b4fa);
@@ -24,8 +24,6 @@ window#waybar {
   border: none;
 }
 #workspaces, #taskbar { padding: 4px 6px; }
-#taskbar button { color: #a6adc8; padding: 0 9px; margin: 0 2px; border-radius: 9px; }
-#taskbar button.active { background: #313244; color: #cba6f7; border: 1px solid #cba6f7; }
 #workspaces button {
   color: #a6adc8;
   padding: 0 9px;
@@ -37,6 +35,17 @@ window#waybar {
   color: #11111b;
   padding: 0 14px;
 }
+#taskbar button {
+  color: #a6adc8;
+  padding: 0 9px;
+  margin: 0 2px;
+  border-radius: 9px;
+}
+#taskbar button.active {
+  background: #313244;
+  color: #cba6f7;
+  border: 1px solid #cba6f7;
+}
 #clock {
   color: #cdd6f4;
   border-color: #cba6f7;
@@ -47,11 +56,35 @@ window#waybar {
   color: #cba6f7;
   border-color: #cba6f7;
 }
-#custom-browser  { color: #fab387; font-size: 15px; }
-#custom-files    { color: #cba6f7; font-size: 15px; }
-#custom-terminal { color: #a6e3a1; font-size: 15px; }
-#custom-monitor  { color: #94e2d5; font-size: 15px; }
-#cpu             { color: #89b4fa; }
-#memory          { color: #cba6f7; }
-#custom-notif    { color: #f38ba8; font-size: 15px; }
-#custom-close    { color: #f38ba8; font-size: 14px; padding: 0 12px; }
+#custom-float { color: #94e2d5; font-size: 14px; }
+#custom-max   { color: #a6e3a1; font-size: 14px; }
+#custom-close { color: #f38ba8; font-size: 14px; }
+#custom-clip  { color: #fab387; font-size: 14px; }
+#custom-keys  { color: #94e2d5; font-size: 15px; }
+#cpu          { color: #89b4fa; }
+#memory       { color: #cba6f7; }
+#custom-power { color: #f38ba8; font-size: 15px; }
+
+window#waybar.dock .modules-center {
+  background: #181825;
+  border: 1.5px solid #cba6f7;
+  border-radius: 16px;
+  padding: 4px 12px;
+}
+#custom-dock-apps, #custom-dock-term, #custom-dock-browser,
+#custom-dock-files, #custom-dock-editor, #custom-dock-btop,
+#custom-dock-next, #custom-dock-theme {
+  font-size: 19px;
+  padding: 4px 13px;
+  margin: 0 3px;
+  border-radius: 11px;
+  background: #1e1e2e;
+}
+#custom-dock-apps    { color: #89b4fa; }
+#custom-dock-term    { color: #a6e3a1; }
+#custom-dock-browser { color: #fab387; }
+#custom-dock-files   { color: #cba6f7; }
+#custom-dock-editor  { color: #cdd6f4; }
+#custom-dock-btop    { color: #94e2d5; }
+#custom-dock-next    { color: #89b4fa; }
+#custom-dock-theme   { color: #f38ba8; }

@@ -271,7 +271,6 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     pkill -x waybar 2>/dev/null || true
     sleep 0.1
     waybar -c "${CONFIG_DIR}/waybar/config.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
-    waybar -c "${CONFIG_DIR}/waybar/dock.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
     pkill -USR1 kitty 2>/dev/null || true
     notify-send -a "Arch Rice" "Template Applied" "${THEME_TITLE}" 2>/dev/null || true
 fi

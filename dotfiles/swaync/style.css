@@ -3,11 +3,11 @@
   font-weight: bold;
 }
 .control-center {
-  background: rgba(24, 24, 37, 0.96);
+  background: #181825;
   border: 2px solid #cba6f7;
   border-radius: 16px;
   color: #cdd6f4;
-  padding: 10px;
+  padding: 12px;
 }
 .notification {
   background: #1e1e2e;

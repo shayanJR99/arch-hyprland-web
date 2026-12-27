@@ -42,7 +42,6 @@ case "${1:-}" in
                 pkill -x waybar 2>/dev/null || true
                 sleep 0.1
                 waybar -c "${HOME}/.config/waybar/config.jsonc" -s "${HOME}/.config/waybar/style.css" >/dev/null 2>&1 &
-                waybar -c "${HOME}/.config/waybar/dock.jsonc" -s "${HOME}/.config/waybar/style.css" >/dev/null 2>&1 &
                 ;;
             *"Clear Clipboard"*)
                 cliphist wipe

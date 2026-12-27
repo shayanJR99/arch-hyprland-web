@@ -19,7 +19,7 @@ configuration {
     text-color: @fg;
 }
 window {
-    width: 600px;
+    width: 640px;
     background-color: @bg;
     border: 2px solid;
     border-color: @accent;
@@ -38,7 +38,7 @@ inputbar {
 }
 prompt { text-color: @accent; }
 entry { placeholder: "Search..."; placeholder-color: #6c7086; }
-listview { lines: 7; columns: 1; fixed-height: true; spacing: 6px; }
+listview { lines: 8; columns: 1; fixed-height: true; spacing: 6px; }
 element { padding: 9px 12px; border-radius: 10px; spacing: 12px; }
 element selected { background-color: @accent; text-color: @crust; }
 element-icon { size: 24px; }
