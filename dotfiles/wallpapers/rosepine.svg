@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12101e"/>
+      <stop offset="50%" stop-color="#191724"/>
+      <stop offset="100%" stop-color="#1f1d2e"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="34%" r="42%">
+      <stop offset="0%" stop-color="#ebbcba" stop-opacity="0.38"/>
+      <stop offset="45%" stop-color="#c4a7e7" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#14121f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0%" stop-color="#c4a7e7" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#ebbcba" stop-opacity="0.30"/>
+      <stop offset="70%" stop-color="#9ccfd8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#c4a7e7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="archGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ebbcba"/>
+      <stop offset="50%" stop-color="#c4a7e7"/>
+      <stop offset="100%" stop-color="#9ccfd8"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M 64 0 L 0 0 0 64" fill="none" stroke="#c4a7e7" stroke-width="0.7" stroke-opacity="0.09"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="780" fill="url(#grid)"/>
+  <circle cx="960" cy="370" r="580" fill="url(#sunGlow)"/>
+  <path d="M-120,290 Q450,120 960,270 T2040,185 L2040,435 Q1450,290 960,395 T-120,440 Z" fill="url(#wave)"/>
+  <g fill="#ffffff" opacity="0.6">
+    <circle cx="180" cy="125" r="1.8"/><circle cx="360" cy="210" r="1.2"/><circle cx="530" cy="100" r="2.2"/>
+    <circle cx="715" cy="165" r="1.4"/><circle cx="1225" cy="120" r="1.9"/><circle cx="1445" cy="195" r="1.3"/>
+    <circle cx="1655" cy="110" r="2.2"/><circle cx="1795" cy="245" r="1.4"/><circle cx="285" cy="330" r="1.2"/>
+  </g>
+  <g transform="translate(960, 370)">
+    <circle cx="0" cy="0" r="126" fill="none" stroke="url(#archGrad)" stroke-width="1" stroke-dasharray="6 10" stroke-opacity="0.5"/>
+    <circle cx="0" cy="0" r="96" fill="none" stroke="url(#archGrad)" stroke-width="2.4" stroke-opacity="0.7"/>
+    <path d="M0,-62 C-11,-35 -23,-14 -48,44 C-31,34 -16,28 0,28 C16,28 31,34 48,44 C23,-14 11,-35 0,-62 Z M0,-20 C8,-3 14,10 21,23 C14,20 7,19 0,19 C-7,19 -14,20 -21,23 C-14,10 -8,-3 0,-20 Z" fill="url(#archGrad)"/>
+  </g>
+  <path d="M0,765 L250,590 L535,725 L875,535 L1225,715 L1565,555 L1920,735 L1920,1080 L0,1080 Z" fill="#191724"/>
+  <path d="M0,835 L345,660 L705,810 L1045,625 L1455,800 L1920,645 L1920,1080 L0,1080 Z" fill="#1f1d2e"/>
+  <path d="M0,905 L435,750 L855,895 L1315,730 L1735,885 L1920,810 L1920,1080 L0,1080 Z" fill="#14121f"/>
+</svg>

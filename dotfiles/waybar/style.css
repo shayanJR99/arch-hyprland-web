@@ -64,27 +64,3 @@ window#waybar {
 #cpu          { color: #89b4fa; }
 #memory       { color: #cba6f7; }
 #custom-power { color: #f38ba8; font-size: 15px; }
-
-window#waybar.dock .modules-center {
-  background: #181825;
-  border: 1.5px solid #cba6f7;
-  border-radius: 16px;
-  padding: 4px 12px;
-}
-#custom-dock-apps, #custom-dock-term, #custom-dock-browser,
-#custom-dock-files, #custom-dock-editor, #custom-dock-btop,
-#custom-dock-next, #custom-dock-theme {
-  font-size: 19px;
-  padding: 4px 13px;
-  margin: 0 3px;
-  border-radius: 11px;
-  background: #1e1e2e;
-}
-#custom-dock-apps    { color: #89b4fa; }
-#custom-dock-term    { color: #a6e3a1; }
-#custom-dock-browser { color: #fab387; }
-#custom-dock-files   { color: #cba6f7; }
-#custom-dock-editor  { color: #cdd6f4; }
-#custom-dock-btop    { color: #94e2d5; }
-#custom-dock-next    { color: #89b4fa; }
-#custom-dock-theme   { color: #f38ba8; }

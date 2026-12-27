@@ -1,10 +1,8 @@
 {
-  "name": "dock",
   "layer": "top",
   "position": "bottom",
-  "exclusive": true,
-  "height": 46,
-  "margin-bottom": 8,
+  "height": 48,
+  "margin-bottom": 10,
   "spacing": 8,
   "modules-center": ["custom/dock-apps", "custom/dock-term", "custom/dock-browser", "custom/dock-files", "custom/dock-editor", "custom/dock-btop", "custom/dock-next", "custom/dock-theme"],
   "custom/dock-apps": {

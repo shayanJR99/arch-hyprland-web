@@ -12,9 +12,11 @@ export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
 CONFIG_DIR="${HOME}/.config"
 STATE_FILE="${CONFIG_DIR}/hypr/.current_theme"
 ORDER=(catppuccin rosepine tokyonight cyberpunk nord gruvbox)
-THEME_KEY="${1:-catppuccin}"
+THEME_KEY="${1:-init}"
 
-if [ "${THEME_KEY}" = "--next" ]; then
+if [ "${THEME_KEY}" = "init" ]; then
+    THEME_KEY=$(cat "${STATE_FILE}" 2>/dev/null || echo "catppuccin")
+elif [ "${THEME_KEY}" = "--next" ]; then
     CUR=$(cat "${STATE_FILE}" 2>/dev/null || echo "catppuccin")
     THEME_KEY="catppuccin"
     for i in "${!ORDER[@]}"; do
@@ -38,7 +40,7 @@ elif [ "${THEME_KEY}" = "--menu" ]; then
 fi
 
 PALETTE_FILE="${CONFIG_DIR}/themes/${THEME_KEY}/palette.env"
-[ -f "${PALETTE_FILE}" ] || exit 1
+[ -f "${PALETTE_FILE}" ] || PALETTE_FILE="${CONFIG_DIR}/themes/catppuccin/palette.env"
 source "${PALETTE_FILE}"
 echo "${THEME_KEY}" > "${STATE_FILE}"
 
@@ -121,8 +123,18 @@ window#waybar {
 #cpu          { color: ${ACCENT2}; }
 #memory       { color: ${ACCENT}; }
 #custom-power { color: ${ERR}; font-size: 15px; }
+CSSEOF
 
-window#waybar.dock .modules-center {
+cat << DOCKEOF > "${CONFIG_DIR}/waybar/dock.css"
+* {
+  font-family: "JetBrainsMono Nerd Font", sans-serif;
+  font-weight: 700;
+  border: none;
+}
+window#waybar {
+  background: transparent;
+}
+.modules-center {
   background: ${BG_MANTLE};
   border: 1.5px solid ${ACCENT};
   border-radius: 16px;
@@ -132,7 +144,7 @@ window#waybar.dock .modules-center {
 #custom-dock-files, #custom-dock-editor, #custom-dock-btop,
 #custom-dock-next, #custom-dock-theme {
   font-size: 19px;
-  padding: 4px 13px;
+  padding: 4px 14px;
   margin: 0 3px;
   border-radius: 11px;
   background: ${BG_BASE};
@@ -145,7 +157,7 @@ window#waybar.dock .modules-center {
 #custom-dock-btop    { color: ${ACCENT3}; }
 #custom-dock-next    { color: ${ACCENT2}; }
 #custom-dock-theme   { color: ${ERR}; }
-CSSEOF
+DOCKEOF
 
 cat << SWAYEOF > "${CONFIG_DIR}/swaync/style.css"
 * {
@@ -267,10 +279,15 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     hyprctl reload >/dev/null 2>&1 || true
     hyprctl setcursor Adwaita 24 >/dev/null 2>&1 || true
     pkill -x swaybg 2>/dev/null || true
-    swaybg -i "${CONFIG_DIR}/wallpapers/${WALLPAPER}" -m fill >/dev/null 2>&1 &
+    if [ -f "${CONFIG_DIR}/wallpapers/${WALLPAPER}" ]; then
+        W=$(find "${CONFIG_DIR}/wallpapers" -maxdepth 1 -type f ! -name "catppuccin.png" ! -name "rosepine.png" ! -name "tokyonight.png" ! -name "cyberpunk.png" ! -name "nord.png" ! -name "gruvbox.png" | sort | head -n 1); [ "${THEME_KEY}" = "catppuccin" ] && [ -n "$W" ] || W="${CONFIG_DIR}/wallpapers/${WALLPAPER}"; setsid -f swaybg -i "$W" -m fill >/dev/null 2>&1
+    else
+        swaybg -c "${BG_BASE}" >/dev/null 2>&1 &
+    fi
     pkill -x waybar 2>/dev/null || true
     sleep 0.1
     waybar -c "${CONFIG_DIR}/waybar/config.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
+    waybar -c "${CONFIG_DIR}/waybar/dock.jsonc" -s "${CONFIG_DIR}/waybar/dock.css" >/dev/null 2>&1 &
     pkill -USR1 kitty 2>/dev/null || true
     notify-send -a "Arch Rice" "Template Applied" "${THEME_TITLE}" 2>/dev/null || true
 fi
