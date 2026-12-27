@@ -8,7 +8,6 @@ configuration {
     drun-display-format: "{name}";
     font: "JetBrainsMono Nerd Font Bold 12";
 }
-
 * {
     bg: #181825;
     bg-alt: #1e1e2e;
@@ -19,20 +18,15 @@ configuration {
     background-color: transparent;
     text-color: @fg;
 }
-
 window {
-    width: 620px;
+    width: 600px;
     background-color: @bg;
     border: 2px solid;
     border-color: @accent;
-    border-radius: 18px;
+    border-radius: 16px;
     padding: 18px;
 }
-
-mainbox {
-    spacing: 12px;
-}
-
+mainbox { spacing: 12px; }
 inputbar {
     background-color: @bg-alt;
     border: 1.5px solid;
@@ -42,39 +36,10 @@ inputbar {
     spacing: 10px;
     children: [prompt, entry];
 }
-
-prompt {
-    text-color: @accent;
-}
-
-entry {
-    placeholder: "Search applications...";
-    placeholder-color: #6c7086;
-}
-
-listview {
-    lines: 7;
-    columns: 1;
-    fixed-height: true;
-    spacing: 6px;
-}
-
-element {
-    padding: 9px 12px;
-    border-radius: 10px;
-    spacing: 12px;
-}
-
-element selected {
-    background-color: @accent;
-    text-color: @crust;
-}
-
-element-icon {
-    size: 26px;
-}
-
-element-text {
-    text-color: inherit;
-    vertical-align: 0.5;
-}
+prompt { text-color: @accent; }
+entry { placeholder: "Search..."; placeholder-color: #6c7086; }
+listview { lines: 7; columns: 1; fixed-height: true; spacing: 6px; }
+element { padding: 9px 12px; border-radius: 10px; spacing: 12px; }
+element selected { background-color: @accent; text-color: @crust; }
+element-icon { size: 24px; }
+element-text { text-color: inherit; vertical-align: 0.5; }

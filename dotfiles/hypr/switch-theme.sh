@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/runtime-$(id -un)}"
+[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && export HYPRLAND_INSTANCE_SIGNATURE=$(ls "${XDG_RUNTIME_DIR}/hypr" 2>/dev/null | head -n 1 || true)
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    WL_SOCK=$(ls "${XDG_RUNTIME_DIR}"/wayland-* 2>/dev/null | grep -v '\.lock$' | head -n 1 || true)
+    [ -n "${WL_SOCK}" ] && export WAYLAND_DISPLAY=$(basename "${WL_SOCK}")
+fi
+export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+
 CONFIG_DIR="${HOME}/.config"
 THEME_KEY="${1:-catppuccin}"
 
@@ -18,7 +26,6 @@ PALETTE_FILE="${CONFIG_DIR}/themes/${THEME_KEY}/palette.env"
 [ -f "${PALETTE_FILE}" ] || exit 1
 source "${PALETTE_FILE}"
 
-# ۱. به‌روزرسانی ماژول رنگ Hyprland Lua
 cat << LUAEOF > "${CONFIG_DIR}/hypr/theme.lua"
 return {
     name = "${THEME_TITLE}",
@@ -28,7 +35,6 @@ return {
 }
 LUAEOF
 
-# ۲. تولید استایل Waybar به سبک چندبخشی HyDE
 cat << CSSEOF > "${CONFIG_DIR}/waybar/style.css"
 * {
   font-family: "JetBrainsMono Nerd Font", sans-serif;
@@ -40,13 +46,13 @@ window#waybar {
   background: transparent;
   color: ${FG_TEXT};
 }
-#custom-launcher, #workspaces, #window, #clock, #custom-theme,
-#custom-browser, #custom-files, #custom-terminal, #custom-monitor,
-#cpu, #memory, #custom-notif {
+#custom-launcher, #workspaces, #taskbar, #clock, #custom-theme,
+#custom-clip, #custom-keys, #cpu, #memory, #custom-power,
+#custom-float, #custom-max, #custom-close {
   background: ${BG_MANTLE};
   border: 1.5px solid ${SURFACE};
   border-radius: 12px;
-  padding: 0 13px;
+  padding: 0 12px;
 }
 #custom-launcher {
   background: linear-gradient(135deg, ${ACCENT}, ${ACCENT2});
@@ -55,7 +61,7 @@ window#waybar {
   padding: 0 16px;
   border: none;
 }
-#workspaces { padding: 4px 6px; }
+#workspaces, #taskbar { padding: 4px 6px; }
 #workspaces button {
   color: ${FG_SUB};
   padding: 0 9px;
@@ -67,6 +73,17 @@ window#waybar {
   color: ${BG_CRUST};
   padding: 0 14px;
 }
+#taskbar button {
+  color: ${FG_SUB};
+  padding: 0 9px;
+  margin: 0 2px;
+  border-radius: 9px;
+}
+#taskbar button.active {
+  background: ${SURFACE};
+  color: ${ACCENT};
+  border: 1px solid ${ACCENT};
+}
 #clock {
   color: ${FG_TEXT};
   border-color: ${ACCENT};
@@ -77,16 +94,65 @@ window#waybar {
   color: ${ACCENT};
   border-color: ${ACCENT};
 }
-#custom-browser  { color: ${WARN}; font-size: 15px; }
-#custom-files    { color: ${ACCENT}; font-size: 15px; }
-#custom-terminal { color: ${OK}; font-size: 15px; }
-#custom-monitor  { color: ${ACCENT3}; font-size: 15px; }
-#cpu             { color: ${ACCENT2}; }
-#memory          { color: ${ACCENT}; }
-#custom-notif    { color: ${ERR}; font-size: 15px; }
+#custom-float { color: ${ACCENT3}; font-size: 14px; }
+#custom-max   { color: ${OK}; font-size: 14px; }
+#custom-close { color: ${ERR}; font-size: 14px; }
+#custom-clip  { color: ${WARN}; font-size: 14px; }
+#custom-keys  { color: ${ACCENT3}; font-size: 15px; }
+#cpu          { color: ${ACCENT2}; }
+#memory       { color: ${ACCENT}; }
+#custom-power { color: ${ERR}; font-size: 15px; }
+
+/* Bottom Floating App Dock */
+window#waybar.dock .modules-center {
+  background: ${BG_MANTLE};
+  border: 1.5px solid ${ACCENT};
+  border-radius: 16px;
+  padding: 4px 12px;
+}
+#custom-dock-apps, #custom-dock-term, #custom-dock-browser,
+#custom-dock-files, #custom-dock-editor, #custom-dock-btop, #custom-dock-theme {
+  font-size: 20px;
+  padding: 4px 14px;
+  margin: 0 3px;
+  border-radius: 12px;
+  background: ${BG_BASE};
+}
+#custom-dock-apps    { color: ${ACCENT2}; }
+#custom-dock-term    { color: ${OK}; }
+#custom-dock-browser { color: ${WARN}; }
+#custom-dock-files   { color: ${ACCENT}; }
+#custom-dock-editor  { color: ${FG_TEXT}; }
+#custom-dock-btop    { color: ${ACCENT3}; }
+#custom-dock-theme   { color: ${ERR}; }
 CSSEOF
 
-# ۳. تولید پالت ترمینال Kitty
+cat << SWAYEOF > "${CONFIG_DIR}/swaync/style.css"
+* {
+  font-family: "JetBrainsMono Nerd Font", sans-serif;
+  font-weight: bold;
+}
+.control-center {
+  background: ${BG_MANTLE};
+  border: 2px solid ${ACCENT};
+  border-radius: 16px;
+  color: ${FG_TEXT};
+  padding: 12px;
+}
+.notification {
+  background: ${BG_BASE};
+  border: 1.5px solid ${ACCENT2};
+  border-radius: 12px;
+  color: ${FG_TEXT};
+}
+.widget-title > button {
+  background: ${ACCENT};
+  color: ${BG_CRUST};
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+SWAYEOF
+
 cat << KITTYEOF > "${CONFIG_DIR}/kitty/kitty.conf"
 font_family      JetBrainsMono Nerd Font
 bold_font        auto
@@ -128,7 +194,6 @@ color7  ${FG_TEXT}
 color15 ${FG_TEXT}
 KITTYEOF
 
-# ۴. تولید تم منوی برنامه‌های Rofi
 cat << ROFIEOF > "${CONFIG_DIR}/rofi/config.rasi"
 configuration {
     modi: "drun,run,window";
@@ -151,7 +216,7 @@ configuration {
     text-color: @fg;
 }
 window {
-    width: 600px;
+    width: 620px;
     background-color: @bg;
     border: 2px solid;
     border-color: @accent;
@@ -169,15 +234,14 @@ inputbar {
     children: [prompt, entry];
 }
 prompt { text-color: @accent; }
-entry { placeholder: "Search..."; placeholder-color: #6c7086; }
-listview { lines: 7; columns: 1; fixed-height: true; spacing: 6px; }
+entry { placeholder: "Type to filter..."; placeholder-color: #6c7086; }
+listview { lines: 8; columns: 1; fixed-height: true; spacing: 6px; }
 element { padding: 9px 12px; border-radius: 10px; spacing: 12px; }
 element selected { background-color: @accent; text-color: @crust; }
 element-icon { size: 24px; }
 element-text { text-color: inherit; vertical-align: 0.5; }
 ROFIEOF
 
-# ۵. اعمال زنده روی محیط فعال در صورت اجرا بودن Hyprland
 starship preset "${STARSHIP_PRESET}" -o "${CONFIG_DIR}/starship.toml" 2>/dev/null || true
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     hyprctl reload >/dev/null 2>&1 || true
@@ -185,7 +249,9 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     pkill -x swaybg 2>/dev/null || true
     swaybg -i "${CONFIG_DIR}/wallpapers/${WALLPAPER}" -m fill >/dev/null 2>&1 &
     pkill -x waybar 2>/dev/null || true
-    waybar >/dev/null 2>&1 &
+    sleep 0.1
+    waybar -c "${CONFIG_DIR}/waybar/config.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
+    waybar -c "${CONFIG_DIR}/waybar/dock.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
     pkill -USR1 kitty 2>/dev/null || true
     notify-send -a "HyDE Theme" "Theme Applied" "${THEME_TITLE}" 2>/dev/null || true
 fi

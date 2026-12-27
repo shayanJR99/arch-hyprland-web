@@ -1,73 +1,80 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 40,
+  "height": 38,
   "margin-top": 10,
   "margin-left": 14,
   "margin-right": 14,
   "spacing": 8,
-  "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+  "modules-left": ["custom/launcher", "hyprland/workspaces", "wlr/taskbar", "custom/float", "custom/max", "custom/close"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/theme", "custom/browser", "custom/files", "custom/terminal", "custom/monitor", "cpu", "memory", "custom/notif"],
+  "modules-right": ["custom/theme", "custom/clip", "custom/keys", "cpu", "memory", "custom/power"],
   "custom/launcher": {
     "format": "",
-    "on-click": "rofi -show drun",
+    "on-click": "hyprctl dispatch exec 'rofi -show drun'",
     "tooltip": false
   },
   "hyprland/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "1": "一",
-      "2": "二",
-      "3": "三",
-      "4": "四",
-      "5": "五",
-      "default": "●"
-    },
+    "format": "{id}",
     "on-click": "activate"
   },
-  "hyprland/window": {
-    "format": "  {}",
-    "max-length": 32,
-    "separate-outputs": true
+  "wlr/taskbar": {
+    "format": "{icon} {title:.14}",
+    "icon-size": 16,
+    "icon-theme": "Papirus-Dark",
+    "tooltip-format": "{title} ({app_id}) — Right-click to close",
+    "on-click": "activate",
+    "on-click-right": "close",
+    "on-click-middle": "close"
+  },
+  "custom/float": {
+    "format": "",
+    "on-click": "hyprctl dispatch togglefloating",
+    "tooltip": false
+  },
+  "custom/max": {
+    "format": "",
+    "on-click": "hyprctl dispatch fullscreen 1",
+    "tooltip": false
+  },
+  "custom/close": {
+    "format": "",
+    "on-click": "hyprctl dispatch killactive",
+    "tooltip": false
   },
   "clock": {
-    "format": "  {:%H:%M  •  %a %d %b}"
+    "format": "  {:%H:%M  •  %a %d %b}",
+    "on-click": "swaync-client -t -sw",
+    "tooltip": false
   },
   "custom/theme": {
     "format": "  Theme",
-    "on-click": "bash ~/.config/hypr/switch-theme.sh --menu",
+    "on-click": "hyprctl dispatch exec 'bash ~/.config/hypr/switch-theme.sh --menu'",
     "tooltip": false
   },
-  "custom/browser": {
-    "format": "",
-    "on-click": "firefox",
+  "custom/clip": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'bash ~/.config/hypr/scripts.sh clip'",
     "tooltip": false
   },
-  "custom/files": {
-    "format": "",
-    "on-click": "thunar",
-    "tooltip": false
-  },
-  "custom/terminal": {
-    "format": "",
-    "on-click": "kitty",
-    "tooltip": false
-  },
-  "custom/monitor": {
-    "format": "",
-    "on-click": "kitty --title btop -e btop",
+  "custom/keys": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'bash ~/.config/hypr/scripts.sh keys'",
     "tooltip": false
   },
   "cpu": {
-    "format": "  {usage}%"
+    "format": "  {usage}%",
+    "on-click": "hyprctl dispatch exec 'kitty --title btop -e btop'",
+    "tooltip": false
   },
   "memory": {
-    "format": "  {percentage}%"
+    "format": "  {percentage}%",
+    "on-click": "hyprctl dispatch exec 'kitty --title btop -e btop'",
+    "tooltip": false
   },
-  "custom/notif": {
-    "format": "",
-    "on-click": "swaync-client -t -sw",
+  "custom/power": {
+    "format": "⏻",
+    "on-click": "hyprctl dispatch exec 'bash ~/.config/hypr/scripts.sh power'",
     "tooltip": false
   }
 }

@@ -61,7 +61,7 @@ RUN git clone --depth=1 https://aur.archlinux.org/yay-bin.git && \
 # 5. آماده‌سازی مسیر کانفیگ‌ها و اسکریپت ورودی
 USER root
 WORKDIR /home/${USERNAME}
-RUN pacman -Sy --noconfirm --needed waybar rofi swaync swaybg thunar firefox ttf-jetbrains-mono-nerd papirus-icon-theme adwaita-cursors fastfetch starship btop librsvg adw-gtk-theme libnotify && setcap -r /usr/bin/btop 2>/dev/null || true && rm -rf /var/cache/pacman/pkg/*
+RUN pacman -Sy --noconfirm --needed waybar rofi swaync swaybg thunar firefox ttf-jetbrains-mono-nerd papirus-icon-theme adwaita-cursors fastfetch starship btop librsvg adw-gtk-theme libnotify wl-clipboard cliphist mousepad eza bat fzf grim slurp && setcap -r /usr/bin/btop 2>/dev/null || true && rm -rf /var/cache/pacman/pkg/*
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # پورت پیش‌فرض رابط وب noVNC

@@ -1,0 +1,44 @@
+{
+  "name": "dock",
+  "layer": "top",
+  "position": "bottom",
+  "height": 48,
+  "margin-bottom": 10,
+  "spacing": 10,
+  "modules-center": ["custom/dock-apps", "custom/dock-term", "custom/dock-browser", "custom/dock-files", "custom/dock-editor", "custom/dock-btop", "custom/dock-theme"],
+  "custom/dock-apps": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'rofi -show drun'",
+    "tooltip": false
+  },
+  "custom/dock-term": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec kitty",
+    "tooltip": false
+  },
+  "custom/dock-browser": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'MOZ_ENABLE_WAYLAND=1 firefox'",
+    "tooltip": false
+  },
+  "custom/dock-files": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec thunar",
+    "tooltip": false
+  },
+  "custom/dock-editor": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec mousepad",
+    "tooltip": false
+  },
+  "custom/dock-btop": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'kitty --title btop -e btop'",
+    "tooltip": false
+  },
+  "custom/dock-theme": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'bash ~/.config/hypr/switch-theme.sh --menu'",
+    "tooltip": false
+  }
+}

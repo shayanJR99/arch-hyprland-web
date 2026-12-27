@@ -4,30 +4,18 @@
   font-weight: 700;
   border: none;
 }
-
 window#waybar {
   background: transparent;
   color: #cdd6f4;
 }
-
-#custom-launcher,
-#workspaces,
-#window,
-#clock,
-#custom-browser,
-#custom-files,
-#custom-terminal,
-#custom-monitor,
-#cpu,
-#memory,
-#custom-notif {
-  background: rgba(24, 24, 37, 0.94);
+#custom-launcher, #workspaces, #taskbar, #clock, #custom-theme,
+#custom-browser, #custom-files, #custom-terminal, #custom-monitor,
+#cpu, #memory, #custom-notif {
+  background: #181825;
   border: 1.5px solid #313244;
-  border-radius: 14px;
-  padding: 0 14px;
-  margin: 0;
+  border-radius: 12px;
+  padding: 0 13px;
 }
-
 #custom-launcher {
   background: linear-gradient(135deg, #cba6f7, #89b4fa);
   color: #11111b;
@@ -35,45 +23,35 @@ window#waybar {
   padding: 0 16px;
   border: none;
 }
-
-#workspaces {
-  padding: 4px 6px;
-}
-
+#workspaces, #taskbar { padding: 4px 6px; }
+#taskbar button { color: #a6adc8; padding: 0 9px; margin: 0 2px; border-radius: 9px; }
+#taskbar button.active { background: #313244; color: #cba6f7; border: 1px solid #cba6f7; }
 #workspaces button {
-  color: #7f849c;
-  padding: 0 10px;
+  color: #a6adc8;
+  padding: 0 9px;
   margin: 0 2px;
-  border-radius: 10px;
-  transition: all 0.2s ease;
+  border-radius: 9px;
 }
-
-#workspaces button:hover {
-  background: #313244;
-  color: #cdd6f4;
-}
-
 #workspaces button.active {
   background: #cba6f7;
   color: #11111b;
   padding: 0 14px;
 }
-
-#window {
-  color: #bac2de;
-  border-color: #45475a;
-}
-
 #clock {
-  color: #f5e0dc;
+  color: #cdd6f4;
   border-color: #cba6f7;
   padding: 0 18px;
 }
-
-#custom-browser { color: #fab387; font-size: 15px; }
-#custom-files   { color: #f9e2af; font-size: 15px; }
-#custom-terminal{ color: #a6e3a1; font-size: 15px; }
-#custom-monitor { color: #94e2d5; font-size: 15px; }
-#cpu            { color: #89b4fa; }
-#memory         { color: #cba6f7; }
-#custom-notif   { color: #f38ba8; font-size: 15px; }
+#custom-theme {
+  background: #313244;
+  color: #cba6f7;
+  border-color: #cba6f7;
+}
+#custom-browser  { color: #fab387; font-size: 15px; }
+#custom-files    { color: #cba6f7; font-size: 15px; }
+#custom-terminal { color: #a6e3a1; font-size: 15px; }
+#custom-monitor  { color: #94e2d5; font-size: 15px; }
+#cpu             { color: #89b4fa; }
+#memory          { color: #cba6f7; }
+#custom-notif    { color: #f38ba8; font-size: 15px; }
+#custom-close    { color: #f38ba8; font-size: 14px; padding: 0 12px; }
