@@ -1,0 +1,77 @@
+configuration {
+    modi: "drun,run";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    display-drun: " ";
+    display-run: " ";
+    drun-display-format: "{name}";
+    font: "JetBrainsMono Nerd Font 12";
+}
+
+* {
+    bg: rgba(30, 30, 46, 0.88);
+    bg-alt: rgba(49, 50, 68, 0.85);
+    fg: #cdd6f4;
+    accent: #cba6f7;
+    accent-alt: #89b4fa;
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 540px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @accent;
+    border-radius: 16px;
+    padding: 16px;
+}
+
+mainbox {
+    spacing: 12px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius: 12px;
+    padding: 10px 14px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder: "Search applications...";
+    placeholder-color: #6c7086;
+}
+
+listview {
+    lines: 7;
+    columns: 1;
+    fixed-height: true;
+    spacing: 6px;
+}
+
+element {
+    padding: 9px 12px;
+    border-radius: 10px;
+    spacing: 10px;
+}
+
+element selected {
+    background-color: @accent;
+    text-color: #11111b;
+}
+
+element-icon {
+    size: 22px;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+}
