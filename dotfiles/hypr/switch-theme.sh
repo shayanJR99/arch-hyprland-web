@@ -10,14 +10,29 @@ fi
 export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
 
 CONFIG_DIR="${HOME}/.config"
+STATE_FILE="${CONFIG_DIR}/hypr/.current_theme"
+ORDER=(catppuccin rosepine tokyonight cyberpunk nord gruvbox)
 THEME_KEY="${1:-catppuccin}"
 
-if [ "${THEME_KEY}" = "--menu" ]; then
-    CHOICE=$(printf "Catppuccin Mocha\nTokyo Night\nCyberpunk Edge" | rofi -dmenu -i -p "  HyDE Theme")
+if [ "${THEME_KEY}" = "--next" ]; then
+    CUR=$(cat "${STATE_FILE}" 2>/dev/null || echo "catppuccin")
+    THEME_KEY="catppuccin"
+    for i in "${!ORDER[@]}"; do
+        if [ "${ORDER[$i]}" = "${CUR}" ]; then
+            NEXT_IDX=$(( (i + 1) % ${#ORDER[@]} ))
+            THEME_KEY="${ORDER[$NEXT_IDX]}"
+            break
+        fi
+    done
+elif [ "${THEME_KEY}" = "--menu" ]; then
+    CHOICE=$(printf "1. Catppuccin Mocha  (Velvet Pastel)\n2. Rosé Pine Moon    (Aesthetic Editorial)\n3. Tokyo Night Storm (Developer Pro)\n4. Cyberpunk 2077    (Neon Grid)\n5. Nordic Aurora     (Arctic Minimal)\n6. Gruvbox Retro     (Warm Classic)" | rofi -dmenu -i -p "  Select Rice Template")
     case "${CHOICE}" in
-        "Catppuccin Mocha") THEME_KEY="catppuccin" ;;
-        "Tokyo Night")      THEME_KEY="tokyonight" ;;
-        "Cyberpunk Edge")   THEME_KEY="cyberpunk" ;;
+        *"Catppuccin"*) THEME_KEY="catppuccin" ;;
+        *"Rosé Pine"*)  THEME_KEY="rosepine" ;;
+        *"Tokyo Night"*)THEME_KEY="tokyonight" ;;
+        *"Cyberpunk"*)  THEME_KEY="cyberpunk" ;;
+        *"Nordic"*)     THEME_KEY="nord" ;;
+        *"Gruvbox"*)    THEME_KEY="gruvbox" ;;
         *) exit 0 ;;
     esac
 fi
@@ -25,12 +40,16 @@ fi
 PALETTE_FILE="${CONFIG_DIR}/themes/${THEME_KEY}/palette.env"
 [ -f "${PALETTE_FILE}" ] || exit 1
 source "${PALETTE_FILE}"
+echo "${THEME_KEY}" > "${STATE_FILE}"
 
 cat << LUAEOF > "${CONFIG_DIR}/hypr/theme.lua"
 return {
     name = "${THEME_TITLE}",
     active_border = { ${HYPR_BORDERS} },
     inactive_border = "${HYPR_INACTIVE}",
+    rounding = ${BORDER_RADIUS},
+    gaps_in = ${GAPS_IN},
+    gaps_out = ${GAPS_OUT},
     wallpaper = "${CONFIG_DIR}/wallpapers/${WALLPAPER}",
 }
 LUAEOF
@@ -103,7 +122,6 @@ window#waybar {
 #memory       { color: ${ACCENT}; }
 #custom-power { color: ${ERR}; font-size: 15px; }
 
-/* Bottom Floating App Dock */
 window#waybar.dock .modules-center {
   background: ${BG_MANTLE};
   border: 1.5px solid ${ACCENT};
@@ -111,11 +129,12 @@ window#waybar.dock .modules-center {
   padding: 4px 12px;
 }
 #custom-dock-apps, #custom-dock-term, #custom-dock-browser,
-#custom-dock-files, #custom-dock-editor, #custom-dock-btop, #custom-dock-theme {
-  font-size: 20px;
-  padding: 4px 14px;
+#custom-dock-files, #custom-dock-editor, #custom-dock-btop,
+#custom-dock-next, #custom-dock-theme {
+  font-size: 19px;
+  padding: 4px 13px;
   margin: 0 3px;
-  border-radius: 12px;
+  border-radius: 11px;
   background: ${BG_BASE};
 }
 #custom-dock-apps    { color: ${ACCENT2}; }
@@ -124,6 +143,7 @@ window#waybar.dock .modules-center {
 #custom-dock-files   { color: ${ACCENT}; }
 #custom-dock-editor  { color: ${FG_TEXT}; }
 #custom-dock-btop    { color: ${ACCENT3}; }
+#custom-dock-next    { color: ${ACCENT2}; }
 #custom-dock-theme   { color: ${ERR}; }
 CSSEOF
 
@@ -216,7 +236,7 @@ configuration {
     text-color: @fg;
 }
 window {
-    width: 620px;
+    width: 640px;
     background-color: @bg;
     border: 2px solid;
     border-color: @accent;
@@ -234,7 +254,7 @@ inputbar {
     children: [prompt, entry];
 }
 prompt { text-color: @accent; }
-entry { placeholder: "Type to filter..."; placeholder-color: #6c7086; }
+entry { placeholder: "Search..."; placeholder-color: #6c7086; }
 listview { lines: 8; columns: 1; fixed-height: true; spacing: 6px; }
 element { padding: 9px 12px; border-radius: 10px; spacing: 12px; }
 element selected { background-color: @accent; text-color: @crust; }
@@ -253,5 +273,5 @@ if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     waybar -c "${CONFIG_DIR}/waybar/config.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
     waybar -c "${CONFIG_DIR}/waybar/dock.jsonc" -s "${CONFIG_DIR}/waybar/style.css" >/dev/null 2>&1 &
     pkill -USR1 kitty 2>/dev/null || true
-    notify-send -a "HyDE Theme" "Theme Applied" "${THEME_TITLE}" 2>/dev/null || true
+    notify-send -a "Arch Rice" "Template Applied" "${THEME_TITLE}" 2>/dev/null || true
 fi

@@ -2,10 +2,11 @@
   "name": "dock",
   "layer": "top",
   "position": "bottom",
-  "height": 48,
-  "margin-bottom": 10,
-  "spacing": 10,
-  "modules-center": ["custom/dock-apps", "custom/dock-term", "custom/dock-browser", "custom/dock-files", "custom/dock-editor", "custom/dock-btop", "custom/dock-theme"],
+  "exclusive": true,
+  "height": 46,
+  "margin-bottom": 8,
+  "spacing": 8,
+  "modules-center": ["custom/dock-apps", "custom/dock-term", "custom/dock-browser", "custom/dock-files", "custom/dock-editor", "custom/dock-btop", "custom/dock-next", "custom/dock-theme"],
   "custom/dock-apps": {
     "format": "",
     "on-click": "hyprctl dispatch exec 'rofi -show drun'",
@@ -34,6 +35,11 @@
   "custom/dock-btop": {
     "format": "",
     "on-click": "hyprctl dispatch exec 'kitty --title btop -e btop'",
+    "tooltip": false
+  },
+  "custom/dock-next": {
+    "format": "",
+    "on-click": "hyprctl dispatch exec 'bash ~/.config/hypr/switch-theme.sh --next'",
     "tooltip": false
   },
   "custom/dock-theme": {

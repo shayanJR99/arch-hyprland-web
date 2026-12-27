@@ -26,6 +26,7 @@ services:
       - ../../dotfiles/swaync:/home/archuser/.config/swaync
       - ../../dotfiles/wallpapers:/home/archuser/.config/wallpapers
       - ../../dotfiles/themes:/home/archuser/.config/themes
+      - ../../dotfiles/fastfetch:/home/archuser/.config/fastfetch
     ports:
       - "${WEB_PORT:-6080}:6080"
     shm_size: "2gb"
