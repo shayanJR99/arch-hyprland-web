@@ -5,13 +5,19 @@ services:
       dockerfile: Dockerfile
     image: arch-hyprland-web:latest
     container_name: arch-hyprland-web
+    cap_add:
+      - SYS_ADMIN
     security_opt:
       - seccomp:unconfined
     devices:
-      - /dev/dri:/dev/dri
+      - "${VKMS_CARD}:${VKMS_CARD}"
     environment:
       - RESOLUTION=${RESOLUTION:-1920x1080}
-      - REFRESH_RATE=${REFRESH_RATE:-60} - LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-0}
+      - REFRESH_RATE=${REFRESH_RATE:-60}
+      - LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-1}
+      - VKMS_CARD=${VKMS_CARD}
+      - WEB_USER=${WEB_USER:-archuser}
+      - WEB_PASSWORD=${WEB_PASSWORD:-}
     volumes:
       - ../../dotfiles/hypr:/home/archuser/.config/hypr
       - ../../dotfiles/waybar:/home/archuser/.config/waybar
@@ -19,7 +25,8 @@ services:
       - ../../dotfiles/rofi:/home/archuser/.config/rofi
       - ../../dotfiles/swaync:/home/archuser/.config/swaync
       - ../../dotfiles/wallpapers:/home/archuser/.config/wallpapers
+      - ../../dotfiles/themes:/home/archuser/.config/themes
     ports:
       - "${WEB_PORT:-6080}:6080"
     shm_size: "2gb"
-    restart: unless-stopped
+    restart: "no"

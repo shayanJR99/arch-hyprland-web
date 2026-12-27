@@ -2,30 +2,40 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "${SCRIPT_DIR}"
 
-echo "==> Checking DRM / GPU devices on Linux host..."
-if [ ! -d /dev/dri ] || [ -z "$(ls -A /dev/dri 2>/dev/null)" ]; then
-    echo "No physical /dev/dri device found. Attempting to load virtual DRM kernel module (vkms)..."
-    sudo modprobe vkms || {
-        echo "ERROR: Could not load 'vkms'. Install linux-modules-extra for your kernel and retry."
-        exit 1
-    }
+find_vkms_card() {
+    VKMS_CARD=""
+    for c in /sys/class/drm/card*; do
+        if readlink -f "$c/device" 2>/dev/null | grep -qi "vkms"; then
+            VKMS_CARD="/dev/dri/$(basename "$c")"
+            break
+        fi
+    done
+}
+
+find_vkms_card
+if [ -z "${VKMS_CARD}" ]; then
+    echo "==> Loading isolated vkms virtual display module..."
+    sudo modprobe -r vgem 2>/dev/null || true
+    sudo modprobe vkms
+    sleep 0.3
+    find_vkms_card
 fi
 
-if ls /dev/dri/renderD* >/dev/null 2>&1; then
-    echo "Hardware render node detected. Enabling hardware acceleration..."
-    export LIBGL_ALWAYS_SOFTWARE=0
-else
-    echo "Virtual DRM device detected. Enabling Mesa software rasterizer..."
-    export LIBGL_ALWAYS_SOFTWARE=1
+if [ -z "${VKMS_CARD}" ]; then
+    echo "ERROR: Could not locate isolated vkms DRM node under /dev/dri."
+    exit 1
 fi
 
-echo "==> Building and starting Arch Linux + Hyprland container..."
-docker compose up -d --build
+export VKMS_CARD
+export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+
+echo "==> Using isolated vkms virtual display node: ${VKMS_CARD}"
+echo "==> Starting Arch Linux + Hyprland container..."
+docker compose -f "${SCRIPT_DIR}/docker-compose.yml" up -d --build --force-recreate
 
 echo ""
 echo "=========================================================="
 echo " Arch Linux + Hyprland is live!"
-echo " Open in browser: http://localhost:${WEB_PORT:-6080}"
+echo " Open in browser: http://localhost:${WEB_PORT:-6080}/vnc.html?autoconnect=true&resize=scale"
 echo "=========================================================="

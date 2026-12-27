@@ -5,92 +5,88 @@ USERNAME="${USERNAME:-archuser}"
 USER_HOME="/home/${USERNAME}"
 RESOLUTION="${RESOLUTION:-1920x1080}"
 REFRESH_RATE="${REFRESH_RATE:-60}"
+LIBGL_SW="${LIBGL_ALWAYS_SOFTWARE:-1}"
+VKMS_DEV="${VKMS_CARD:-/dev/dri/card2}"
 
-echo "[1/5] Configuring permissions and /dev/dri access..."
-mkdir -p "${USER_HOME}/.config"
+echo "[1/4] Preparing isolated vkms display (${VKMS_DEV}) and capabilities..."
+mkdir -p "${USER_HOME}/.config" "${USER_HOME}/.cache/hyprland"
 chown -R "${USERNAME}:${USERNAME}" "${USER_HOME}"
 
 if [ -d /dev/dri ]; then
-    for dev in /dev/dri/card* /dev/dri/renderD*; do
-        if [ -e "$dev" ]; then
-            DEV_GID=$(stat -c '%g' "$dev")
-            GRP_NAME="dri_host_${DEV_GID}"
-            getent group "${DEV_GID}" >/dev/null 2>&1 || groupadd -g "${DEV_GID}" "${GRP_NAME}"
-            EXISTING_GRP=$(getent group "${DEV_GID}" | cut -d: -f1)
-            usermod -aG "${EXISTING_GRP}" "${USERNAME}"
-        fi
-    done
-else
-    echo "WARNING: /dev/dri not found! Hyprland requires a DRM device (hardware GPU or vkms kernel module)."
+    chmod 666 /dev/dri/* 2>/dev/null || true
 fi
 
-echo "[2/5] Starting seatd daemon..."
-rm -f /run/seatd.sock
-seatd -g seat -u "${USERNAME}" &
-SEATD_PID=$!
+if [ -x /usr/bin/Hyprland ]; then
+    setcap cap_sys_admin+ep /usr/bin/Hyprland 2>/dev/null || true
+setcap -r /usr/bin/btop 2>/dev/null || true
+fi
 
-for i in $(seq 1 30); do
-    [ -S /run/seatd.sock ] && break
+cat << 'HYPRSCRIPT' > /tmp/start_hypr.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+export XDG_RUNTIME_DIR="/tmp/runtime-__USERNAME__"
+mkdir -p "${XDG_RUNTIME_DIR}"
+chmod 700 "${XDG_RUNTIME_DIR}"
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Hyprland
+export LIBSEAT_BACKEND=noop
+export XDG_SEAT=seat0
+export AQ_DRM_DEVICES="__VKMS_DEV__"
+export AQ_NO_MODIFIERS=1
+export WLR_NO_HARDWARE_CURSORS=1
+export LIBGL_ALWAYS_SOFTWARE="__LIBGL_SW__"
+export GALLIUM_DRIVER=llvmpipe
+
+start-hyprland -- --config "/home/__USERNAME__/.config/hypr/hyprland.conf" > /tmp/hyprland.log 2>&1 &
+HYPR_PID=$!
+
+HYPR_WL=""
+for i in $(seq 1 50); do
+    kill -0 "${HYPR_PID}" 2>/dev/null || break
+    HYPR_SIG=$(ls "${XDG_RUNTIME_DIR}/hypr" 2>/dev/null | head -n 1 || true)
+    NEW_WL=$(ls "${XDG_RUNTIME_DIR}"/wayland-* 2>/dev/null | grep -v '\.lock$' | head -n 1 || true)
+    if [ -n "${HYPR_SIG}" ] && [ -S "${XDG_RUNTIME_DIR}/hypr/${HYPR_SIG}/.socket.sock" ] && [ -n "${NEW_WL}" ]; then
+        export HYPRLAND_INSTANCE_SIGNATURE="${HYPR_SIG}"
+        HYPR_WL=$(basename "${NEW_WL}")
+        export WAYLAND_DISPLAY="${HYPR_WL}"
+        break
+    fi
     sleep 0.2
 done
 
-if [ ! -S /run/seatd.sock ]; then
-    echo "ERROR: seatd socket failed to initialize."
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || [ -z "${HYPR_WL}" ]; then
+    echo "ERROR: Hyprland failed to start. Logs:"
+    cat /tmp/hyprland.log 2>/dev/null || true
+    cat "${XDG_RUNTIME_DIR}"/hypr/*/hyprland.log 2>/dev/null | tail -n 30 || true
     exit 1
 fi
 
-# ایجاد یک کانفیگ پایه در صورتی که پوشه dotfiles هنوز مانت نشده باشد
-if [ ! -f "${USER_HOME}/.config/hypr/hyprland.conf" ]; then
-    mkdir -p "${USER_HOME}/.config/hypr"
-    cat <<EOF > "${USER_HOME}/.config/hypr/hyprland.conf"
-monitor=HEADLESS-1,${RESOLUTION}@${REFRESH_RATE},0x0,1
-exec-once = waybar
-exec-once = kitty
-bind = SUPER, Return, exec, kitty
-bind = SUPER, Q, killactive,
-EOF
-    chown -R "${USERNAME}:${USERNAME}" "${USER_HOME}/.config"
+hyprctl keyword monitor ",__RESOLUTION__@__REFRESH_RATE__,0x0,1" >/dev/null 2>&1 || true
+sleep 0.4
+if hyprctl monitors | grep -q "0x0@"; then
+    hyprctl keyword monitor ",preferred,0x0,1" >/dev/null 2>&1 || true
+    sleep 0.4
 fi
 
-echo "[3/5] Launching Hyprland session as ${USERNAME}..."
-su - "${USERNAME}" -c "
-    export XDG_RUNTIME_DIR=/tmp/runtime-${USERNAME}
-    mkdir -p \${XDG_RUNTIME_DIR}
-    chmod 700 \${XDG_RUNTIME_DIR}
-    export XDG_SESSION_TYPE=wayland
-    export XDG_CURRENT_DESKTOP=Hyprland
-    export XDG_SESSION_DESKTOP=Hyprland
-    export WLR_NO_HARDWARE_CURSORS=1
-    export AQ_NO_MODIFIERS=1
-    export LIBGL_ALWAYS_SOFTWARE=\${LIBGL_ALWAYS_SOFTWARE:-0}
+echo "[3/4] Starting wayvnc on 127.0.0.1:5900 (display: ${WAYLAND_DISPLAY})..."
+wayvnc 127.0.0.1 5900 > /tmp/wayvnc.log 2>&1 &
+HYPRSCRIPT
 
-    Hyprland > /tmp/hyprland.log 2>&1 &
+sed -i \
+    -e "s|__USERNAME__|${USERNAME}|g" \
+    -e "s|__VKMS_DEV__|${VKMS_DEV}|g" \
+    -e "s|__LIBGL_SW__|${LIBGL_SW}|g" \
+    -e "s|__RESOLUTION__|${RESOLUTION}|g" \
+    -e "s|__REFRESH_RATE__|${REFRESH_RATE}|g" \
+    /tmp/start_hypr.sh
+chmod 755 /tmp/start_hypr.sh
 
-    # انتظار برای ساخته شدن سوکت IPC هایپرلند
-    for i in \$(seq 1 50); do
-        HYPR_SIG=\$(ls \${XDG_RUNTIME_DIR}/hypr 2>/dev/null | head -n 1 || true)
-        if [ -n \"\${HYPR_SIG}\" ] && [ -S \"\${XDG_RUNTIME_DIR}/hypr/\${HYPR_SIG}/.socket.sock\" ]; then
-            export HYPRLAND_INSTANCE_SIGNATURE=\${HYPR_SIG}
-            break
-        fi
-        sleep 0.2
-    done
+echo "[2/4] Launching Hyprland..."
+su - "${USERNAME}" -c "bash /tmp/start_hypr.sh"
 
-    if [ -z \"\${HYPRLAND_INSTANCE_SIGNATURE:-}\" ]; then
-        echo 'ERROR: Hyprland failed to start. Check /tmp/hyprland.log:'
-        cat /tmp/hyprland.log
-        exit 1
-    fi
-
-    # ساخت مانیتور مجازی و اعمال رزولوشن
-    hyprctl output create headless HEADLESS-1 >/dev/null 2>&1 || true
-    hyprctl keyword monitor \"HEADLESS-1,${RESOLUTION}@${REFRESH_RATE},0x0,1\" >/dev/null 2>&1 || true
-
-    echo '[4/5] Starting wayvnc on 127.0.0.1:5900...'
-    wayvnc 127.0.0.1 5900 > /tmp/wayvnc.log 2>&1 &
-"
-
-# انتظار برای آماده شدن پورت VNC
 for i in $(seq 1 30); do
     if bash -c "echo > /dev/tcp/127.0.0.1/5900" >/dev/null 2>&1; then
         break
@@ -98,6 +94,17 @@ for i in $(seq 1 30); do
     sleep 0.2
 done
 
-echo "[5/5] Starting noVNC web proxy on port 6080..."
-trap 'kill ${SEATD_PID} 2>/dev/null || true; exit 0' SIGTERM SIGINT
-exec websockify --web=/usr/share/webapps/novnc 0.0.0.0:6080 127.0.0.1:5900
+if ! bash -c "echo > /dev/tcp/127.0.0.1/5900" >/dev/null 2>&1; then
+    echo "ERROR: wayvnc failed to listen on port 5900. Logs:"
+    cat /tmp/wayvnc.log 2>/dev/null || true
+    exit 1
+fi
+
+echo "[4/4] Starting noVNC web proxy on port 6080..."
+AUTH_ARGS=()
+if [ -n "${WEB_PASSWORD:-}" ]; then
+    WEB_USER="${WEB_USER:-archuser}"
+    AUTH_ARGS=(--auth-plugin=BasicHTTPAuth --auth-source="${WEB_USER}:${WEB_PASSWORD}")
+fi
+
+exec websockify --web=/usr/share/webapps/novnc "${AUTH_ARGS[@]}" 0.0.0.0:6080 127.0.0.1:5900

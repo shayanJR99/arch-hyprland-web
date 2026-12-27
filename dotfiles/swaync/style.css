@@ -1,28 +1,23 @@
 * {
-    font-family: "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 13px;
+  font-family: "JetBrainsMono Nerd Font", sans-serif;
+  font-weight: bold;
 }
-
 .control-center {
-    background: rgba(24, 24, 37, 0.86);
-    border: 2px solid #cba6f7;
-    border-radius: 16px;
-    color: #cdd6f4;
-    padding: 12px;
+  background: rgba(24, 24, 37, 0.96);
+  border: 2px solid #cba6f7;
+  border-radius: 16px;
+  color: #cdd6f4;
+  padding: 10px;
 }
-
-.notification-row .notification-background {
-    background: rgba(49, 50, 68, 0.88);
-    border: 1px solid rgba(137, 180, 250, 0.4);
-    border-radius: 12px;
-    margin: 6px 0;
-    color: #cdd6f4;
+.notification {
+  background: #1e1e2e;
+  border: 1.5px solid #89b4fa;
+  border-radius: 12px;
+  color: #cdd6f4;
 }
-
 .widget-title > button {
-    background: #cba6f7;
-    color: #11111b;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-weight: bold;
+  background: #cba6f7;
+  color: #11111b;
+  border-radius: 8px;
+  padding: 4px 10px;
 }

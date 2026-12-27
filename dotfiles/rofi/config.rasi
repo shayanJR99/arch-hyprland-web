@@ -1,43 +1,46 @@
 configuration {
-    modi: "drun,run";
+    modi: "drun,run,window";
     show-icons: true;
-    icon-theme: "Adwaita";
-    display-drun: " ";
-    display-run: " ";
+    icon-theme: "Papirus-Dark";
+    display-drun: "  Apps";
+    display-run: "  Run";
+    display-window: "  Windows";
     drun-display-format: "{name}";
-    font: "JetBrainsMono Nerd Font 12";
+    font: "JetBrainsMono Nerd Font Bold 12";
 }
 
 * {
-    bg: rgba(30, 30, 46, 0.88);
-    bg-alt: rgba(49, 50, 68, 0.85);
+    bg: #181825;
+    bg-alt: #1e1e2e;
     fg: #cdd6f4;
     accent: #cba6f7;
-    accent-alt: #89b4fa;
+    blue: #89b4fa;
+    crust: #11111b;
     background-color: transparent;
     text-color: @fg;
 }
 
 window {
-    width: 540px;
+    width: 620px;
     background-color: @bg;
     border: 2px solid;
     border-color: @accent;
-    border-radius: 16px;
-    padding: 16px;
+    border-radius: 18px;
+    padding: 18px;
 }
 
 mainbox {
     spacing: 12px;
-    children: [ inputbar, listview ];
 }
 
 inputbar {
     background-color: @bg-alt;
+    border: 1.5px solid;
+    border-color: @blue;
     border-radius: 12px;
     padding: 10px 14px;
     spacing: 10px;
-    children: [ prompt, entry ];
+    children: [prompt, entry];
 }
 
 prompt {
@@ -59,19 +62,19 @@ listview {
 element {
     padding: 9px 12px;
     border-radius: 10px;
-    spacing: 10px;
+    spacing: 12px;
 }
 
 element selected {
     background-color: @accent;
-    text-color: #11111b;
+    text-color: @crust;
 }
 
 element-icon {
-    size: 22px;
+    size: 26px;
 }
 
 element-text {
-    vertical-align: 0.5;
     text-color: inherit;
+    vertical-align: 0.5;
 }

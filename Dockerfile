@@ -10,15 +10,15 @@ RUN sed -i 's/#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen && \
     sed -i 's/ debug/ !debug/g' /etc/makepkg.conf && \
     pacman -Syu --noconfirm
 
-# 2. نصب Hyprland، استک گرافیکی Mesa/Vulkan، ابزارهای Wayland و noVNC
+# 2. نصب Hyprland، استک گرافیکی Mesa/Vulkan، ابزارهای Wayland و وابستگی‌های noVNC
 RUN pacman -S --noconfirm --needed \
     # کامپوزیتور و مدیریت نشست بدون systemd
     hyprland seatd polkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk \
     qt5-wayland qt6-wayland \
     # درایورهای گرافیکی متن‌باز (سخت‌افزاری + رندر نرم‌افزاری llvmpipe)
     mesa mesa-utils vulkan-icd-loader vulkan-swrast vulkan-intel vulkan-radeon \
-    # استریم تصویر Wayland به مرورگر
-    wayvnc novnc websockify python-numpy \
+    # استریم تصویر Wayland و پیش‌نیازهای پایتون
+    wayvnc python-pip python-numpy \
     # ابزارهای شخصی‌سازی (Ricing) برای فاز دوم
     waybar kitty rofi-wayland swww swaync \
     grim slurp wl-clipboard thunar gvfs \
@@ -28,8 +28,15 @@ RUN pacman -S --noconfirm --needed \
     ttf-jetbrains-mono-nerd ttf-font-awesome noto-fonts noto-fonts-emoji \
     # ابزارهای کاربردی ترمینال
     git curl wget unzip nano vim htop fastfetch jq socat sudo shadow && \
-    # لینک کردن vnc.html به index.html برای باز شدن مستقیم صفحه با آدرس ریشه پورت
+    # نصب websockify و دریافت مستقیم noVNC از مخزن رسمی
+    pip install --no-cache-dir --break-system-packages websockify && \
+    mkdir -p /usr/share/webapps && \
+    git clone --depth=1 https://github.com/novnc/noVNC.git /usr/share/webapps/novnc && \
     ln -sf /usr/share/webapps/novnc/vnc.html /usr/share/webapps/novnc/index.html && \
+    rm -rf /var/cache/pacman/pkg/*
+
+# 2.5. نصب Xvfb برای اجرای نمایشگر مجازی ایزوله در حافظه رم
+RUN pacman -Sy --noconfirm --needed labwc wlr-randr && \
     rm -rf /var/cache/pacman/pkg/*
 
 # 3. ساخت کاربر غیرریشه (اجباری برای اجرای Hyprland و yay)
@@ -54,6 +61,7 @@ RUN git clone --depth=1 https://aur.archlinux.org/yay-bin.git && \
 # 5. آماده‌سازی مسیر کانفیگ‌ها و اسکریپت ورودی
 USER root
 WORKDIR /home/${USERNAME}
+RUN pacman -Sy --noconfirm --needed waybar rofi swaync swaybg thunar firefox ttf-jetbrains-mono-nerd papirus-icon-theme adwaita-cursors fastfetch starship btop librsvg adw-gtk-theme libnotify && setcap -r /usr/bin/btop 2>/dev/null || true && rm -rf /var/cache/pacman/pkg/*
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # پورت پیش‌فرض رابط وب noVNC
