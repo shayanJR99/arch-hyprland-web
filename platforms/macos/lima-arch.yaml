@@ -1,0 +1,31 @@
+images:
+  - location: "https://cloud-images.ubuntu.com/releases/24.04/release/ubuntu-24.04-server-cloudimg-arm64.img"
+    arch: "aarch64"
+  - location: "https://cloud-images.ubuntu.com/releases/24.04/release/ubuntu-24.04-server-cloudimg-amd64.img"
+    arch: "x86_64"
+
+cpus: 4
+memory: "6GiB"
+disk: "30GiB"
+
+mounts:
+  - location: "__REPO_DIR__"
+    mountPoint: "/workspace/arch-hyprland-web"
+    writable: true
+
+portForwards:
+  - guestPort: 6080
+    hostPort: 6080
+
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update
+      apt-get install -y docker.io docker-compose-v2 linux-modules-extra-$(uname -r)
+      echo "vkms" > /etc/modules-load.d/vkms.conf
+      modprobe vkms
+      systemctl enable --now docker
+      usermod -aG docker "${LIMA_CIDATA_USER}"
